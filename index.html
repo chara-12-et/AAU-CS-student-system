@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAU Student Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --aau-red: #cc0000;
+            --aau-dark: #2c3e50;
+            --aau-light: #f8f9fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--aau-red), #990000);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 5px solid white;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            min-height: 600px;
+        }
+        
+        .auth-section, .dashboard {
+            padding: 40px;
+        }
+        
+        .auth-section {
+            background: var(--aau-light);
+            border-right: 2px solid #e0e0e0;
+        }
+        
+        .auth-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 5px solid var(--aau-red);
+        }
+        
+        .auth-title {
+            color: var(--aau-red);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--aau-dark);
+            font-weight: 600;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus {
+            border-color: var(--aau-red);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(204,0,0,0.1);
+        }
+        
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--aau-red), #990000);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(204,0,0,0.3);
+        }
+        
+        .error-message {
+            background: #fadbd8;
+            color: var(--aau-red);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .dashboard {
+            display: none;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .user-info {
+            color: var(--aau-dark);
+        }
+        
+        .crud-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .crud-card {
+            background: var(--aau-light);
+            padding: 20px;
+            border-radius: 10px;
+            border-top: 4px solid var(--aau-red);
+        }
+        
+        .crud-title {
+            color: var(--aau-red);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th {
+            background: linear-gradient(135deg, var(--aau-red), #990000);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .success {
+            color: #27ae60;
+            background: #d5f4e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .error {
+            color: var(--aau-red);
+            background: #fadbd8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .auth-section {
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-university"></i> AAU Student Management System</h1>
+            <p>Addis Ababa University - Cloud Database System</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Login Section -->
+            <div class="auth-section" id="authSection">
+                <div class="auth-card">
+                    <h2 class="auth-title"><i class="fas fa-user-graduate"></i> AAU Student Portal</h2>
+                    
+                    <div class="error-message" id="errorMessage"></div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">AAU Email</label>
+                        <input type="email" id="email" class="form-input" placeholder="your.name@aau.edu.et">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="Your password">
+                    </div>
+                    
+                    <button class="btn btn-primary" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    
+                    <div class="form-hint" style="margin-top: 20px; text-align: center; color: #666;">
+                        <i class="fas fa-info-circle"></i> Use: admin@aau.edu.et / Welcome@01
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Section -->
+            <div class="dashboard" id="dashboardSection">
+                <div class="dashboard-header">
+                    <div>
+                        <h2><i class="fas fa-tachometer-alt"></i> Student Dashboard</h2>
+                        <p class="user-info">Welcome, <span id="userEmail"></span></p>
+                    </div>
+                    <button class="btn btn-primary" id="logoutBtn" style="width: auto;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+                
+                <div class="crud-grid">
+                    <!-- Add Student -->
+                    <div class="crud-card">
+                        <h3 class="crud-title"><i class="fas fa-user-plus"></i> Add Student</h3>
+                        <input type="text" id="newStudentId" class="form-input" placeholder="Student ID (GSE/0001/18)" style="margin-bottom: 10px;">
+                        <input type="text" id="newFirstName" class="form-input" placeholder="First Name" style="margin-bottom: 10px;">
+                        <input type="text" id="newLastName" class="form-input" placeholder="Last Name" style="margin-bottom: 10px;">
+                        <input type="email" id="newEmail" class="form-input" placeholder="Email (name.fathername@aau.edu.et)" style="margin-bottom: 10px;">
+                        <button class="btn btn-primary" id="addStudentBtn" style="width: 100%;">
+                            <i class="fas fa-plus"></i> Add Student
+                        </button>
+                    </div>
+                    
+                    <!-- View Students -->
+                    <div class="crud-card">
+                        <h3 class="crud-title"><i class="fas fa-users"></i> View Students</h3>
+                        <button class="btn btn-primary" id="viewStudentsBtn" style="width: 100%; margin-bottom: 10px;">
+                            <i class="fas fa-eye"></i> View All Students
+                        </button>
+                        <input type="text" id="searchStudentId" class="form-input" placeholder="Search by ID">
+                        <button class="btn btn-primary" id="searchBtn" style="width: 100%; margin-top: 10px;">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                    
+                    <!-- Update Student -->
+                    <div class="crud-card">
+                        <h3 class="crud-title"><i class="fas fa-edit"></i> Update Student</h3>
+                        <input type="text" id="updateStudentId" class="form-input" placeholder="Student ID to update" style="margin-bottom: 10px;">
+                        <input type="number" id="updateGPA" class="form-input" placeholder="New GPA (0-4.0)" step="0.1" min="0" max="4" style="margin-bottom: 10px;">
+                        <button class="btn btn-primary" id="updateStudentBtn" style="width: 100%;">
+                            <i class="fas fa-sync-alt"></i> Update GPA
+                        </button>
+                    </div>
+                    
+                    <!-- Delete Student -->
+                    <div class="crud-card">
+                        <h3 class="crud-title"><i class="fas fa-trash-alt"></i> Delete Student</h3>
+                        <input type="text" id="deleteStudentId" class="form-input" placeholder="Student ID to delete" style="margin-bottom: 10px;">
+                        <button class="btn btn-primary" id="deleteStudentBtn" style="width: 100%; background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                            <i class="fas fa-trash"></i> Delete Student
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Results Area -->
+                <div id="resultsArea"></div>
+                
+                <!-- Students Table -->
+                <div id="studentsTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+        // ====================
+        // SUPABASE CONFIGURATION
+        // ====================
+        // REPLACE THESE WITH YOUR ACTUAL SUPABASE CREDENTIALS
+        const SUPABASE_URL = 'https://bsfwntdadvgwydvotctz.supabase.co';  // ← REPLACE THIS
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzZndudGRhZHZnd3lkdm90Y3R6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk4NzU4NzEsImV4cCI6MjA4NTQ1MTg3MX0.8mCjzshfqCQak0JbiUw8GanRwPMCHHO3zGVqpzc1SOE';  // ← REPLACE THIS
+        
+        // Initialize Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        // ====================
+        // DOM ELEMENTS
+        // ====================
+        const authSection = document.getElementById('authSection');
+        const dashboardSection = document.getElementById('dashboardSection');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const userEmailSpan = document.getElementById('userEmail');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultsArea = document.getElementById('resultsArea');
+        const studentsTable = document.getElementById('studentsTable');
+        
+        // CRUD Buttons
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const viewStudentsBtn = document.getElementById('viewStudentsBtn');
+        const searchBtn = document.getElementById('searchBtn');
+        const updateStudentBtn = document.getElementById('updateStudentBtn');
+        const deleteStudentBtn = document.getElementById('deleteStudentBtn');
+        
+        // ====================
+        // AUTHENTICATION
+        // ====================
+        loginBtn.addEventListener('click', async () => {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            
+            showError('');
+            
+            if (!email || !password) {
+                showError('Please enter email and password');
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+                
+                if (error) throw error;
+                
+                // Login successful
+                userEmailSpan.textContent = email;
+                authSection.style.display = 'none';
+                dashboardSection.style.display = 'block';
+                showMessage('Login successful!', 'success');
+                
+            } catch (error) {
+                showError('Login failed: ' + error.message);
+            }
+        });
+        
+        logoutBtn.addEventListener('click', async () => {
+            await supabase.auth.signOut();
+            authSection.style.display = 'block';
+            dashboardSection.style.display = 'none';
+            emailInput.value = '';
+            passwordInput.value = '';
+            resultsArea.innerHTML = '';
+            studentsTable.innerHTML = '';
+            showMessage('Logged out successfully', 'success');
+        });
+        
+        // Check if user is already logged in
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session) {
+                userEmailSpan.textContent = session.user.email;
+                authSection.style.display = 'none';
+                dashboardSection.style.display = 'block';
+            }
+        });
+        
+        // ====================
+        // CRUD OPERATIONS
+        // ====================
+        
+        // 1. CREATE - Add New Student
+        addStudentBtn.addEventListener('click', async () => {
+            const studentId = document.getElementById('newStudentId').value.trim();
+            const firstName = document.getElementById('newFirstName').value.trim();
+            const lastName = document.getElementById('newLastName').value.trim();
+            const email = document.getElementById('newEmail').value.trim();
+            
+            if (!studentId || !firstName || !lastName || !email) {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabase
+                    .from('students')
+                    .insert([{
+                        student_id: studentId,
+                        first_name: firstName,
+                        last_name: lastName,
+                        father_name: lastName, // Using last name as father's name
+                        email: email,
+                        major: 'Software Engineering',
+                        gpa: 3.0
+                    }]);
+                
+                if (error) throw error;
+                
+                showMessage(`Student ${studentId} added successfully!`, 'success');
+                document.getElementById('newStudentId').value = '';
+                document.getElementById('newFirstName').value = '';
+                document.getElementById('newLastName').value = '';
+                document.getElementById('newEmail').value = '';
+                
+            } catch (error) {
+                showMessage('Error adding student: ' + error.message, 'error');
+            }
+        });
+        
+        // 2. READ - View All Students
+        viewStudentsBtn.addEventListener('click', async () => {
+            try {
+                const { data: students, error } = await supabase
+                    .from('students')
+                    .select('*')
+                    .order('student_id');
+                
+                if (error) throw error;
+                
+                displayStudents(students);
+                showMessage(`Found ${students.length} student(s)`, 'success');
+                
+            } catch (error) {
+                showMessage('Error loading students: ' + error.message, 'error');
+            }
+        });
+        
+        // 3. READ - Search Student
+        searchBtn.addEventListener('click', async () => {
+            const searchId = document.getElementById('searchStudentId').value.trim();
+            
+            if (!searchId) {
+                showMessage('Please enter Student ID to search', 'error');
+                return;
+            }
+            
+            try {
+                const { data: students, error } = await supabase
+                    .from('students')
+                    .select('*')
+                    .eq('student_id', searchId);
+                
+                if (error) throw error;
+                
+                if (students.length === 0) {
+                    showMessage(`No student found with ID: ${searchId}`, 'error');
+                    studentsTable.innerHTML = '';
+                } else {
+                    displayStudents(students);
+                    showMessage(`Found student: ${searchId}`, 'success');
+                }
+                
+            } catch (error) {
+                showMessage('Error searching student: ' + error.message, 'error');
+            }
+        });
+        
+        // 4. UPDATE - Update Student GPA
+        updateStudentBtn.addEventListener('click', async () => {
+            const studentId = document.getElementById('updateStudentId').value.trim();
+            const newGPA = parseFloat(document.getElementById('updateGPA').value);
+            
+            if (!studentId || isNaN(newGPA) || newGPA < 0 || newGPA > 4) {
+                showMessage('Please enter valid Student ID and GPA (0-4)', 'error');
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabase
+                    .from('students')
+                    .update({ gpa: newGPA })
+                    .eq('student_id', studentId);
+                
+                if (error) throw error;
+                
+                showMessage(`Student ${studentId} GPA updated to ${newGPA}`, 'success');
+                document.getElementById('updateStudentId').value = '';
+                document.getElementById('updateGPA').value = '';
+                
+            } catch (error) {
+                showMessage('Error updating student: ' + error.message, 'error');
+            }
+        });
+        
+        // 5. DELETE - Delete Student
+        deleteStudentBtn.addEventListener('click', async () => {
+            const studentId = document.getElementById('deleteStudentId').value.trim();
+            
+            if (!studentId) {
+                showMessage('Please enter Student ID to delete', 'error');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to delete student ${studentId}?`)) {
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabase
+                    .from('students')
+                    .delete()
+                    .eq('student_id', studentId);
+                
+                if (error) throw error;
+                
+                showMessage(`Student ${studentId} deleted successfully`, 'success');
+                document.getElementById('deleteStudentId').value = '';
+                
+            } catch (error) {
+                showMessage('Error deleting student: ' + error.message, 'error');
+            }
+        });
+        
+        // ====================
+        // HELPER FUNCTIONS
+        // ====================
+        function displayStudents(students) {
+            if (students.length === 0) {
+                studentsTable.innerHTML = '<p class="error">No students found</p>';
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Major</th>
+                            <th>GPA</th>
+                            <th>Hometown</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            students.forEach(student => {
+                html += `
+                    <tr>
+                        <td><strong>${student.student_id}</strong></td>
+                        <td>${student.first_name} ${student.last_name}</td>
+                        <td>${student.email}</td>
+                        <td>${student.major || 'N/A'}</td>
+                        <td>${student.gpa ? student.gpa.toFixed(2) : 'N/A'}</td>
+                        <td>${student.hometown || 'N/A'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            studentsTable.innerHTML = html;
+        }
+        
+        function showMessage(message, type) {
+            resultsArea.innerHTML = `
+                <div class="${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    ${message}
+                </div>
+            `;
+        }
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = message ? 'block' : 'none';
+        }
+        
+        // Initialize
+        showMessage('Welcome to AAU Student Management System', 'success');
+    </script>
+</body>
+</html>
